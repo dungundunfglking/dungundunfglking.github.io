@@ -13,7 +13,7 @@
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: white;
             min-height: 100vh;
             display: flex;
             justify-content: center;
@@ -255,6 +255,16 @@
             font-size: 18px;
             color: #667eea;
         }
+
+        .error {
+            text-align: center;
+            padding: 40px;
+            font-size: 18px;
+            color: #dc3545;
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            border-radius: 5px;
+        }
     </style>
 </head>
 <body>
@@ -268,6 +278,7 @@
         </div>
 
         <div id="loading" class="loading" style="display: none;">Loading Python environment...</div>
+        <div id="error" class="error" style="display: none;"></div>
 
         <div id="problem-section">
             <div class="problem">
@@ -436,13 +447,35 @@ def generate_problem(mode):
 `;
 
         async function initPyodide() {
-            document.getElementById('loading').style.display = 'block';
-            pyodide = await loadPyodide();
-            await pyodide.runPythonAsync(pythonCode);
-            document.getElementById('loading').style.display = 'none';
+            try {
+                document.getElementById('loading').style.display = 'block';
+                console.log('Starting Pyodide initialization...');
+                
+                if (typeof loadPyodide === 'undefined') {
+                    throw new Error('Pyodide script failed to load from CDN');
+                }
+                
+                pyodide = await loadPyodide();
+                console.log('Pyodide loaded successfully');
+                
+                await pyodide.runPythonAsync(pythonCode);
+                console.log('Python code executed successfully');
+                
+                document.getElementById('loading').style.display = 'none';
+                console.log('Ready for use');
+            } catch (error) {
+                console.error('Error initializing Pyodide:', error);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('error').style.display = 'block';
+                document.getElementById('error').innerHTML = `Error loading environment: ${error.message}<br>Please refresh the page.`;
+            }
         }
 
         function selectMode(mode) {
+            if (!pyodide) {
+                alert('Python environment not ready yet. Please wait a moment and try again.');
+                return;
+            }
             currentMode = mode;
             document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
             event.target.classList.add('active');
@@ -451,22 +484,32 @@ def generate_problem(mode):
         }
 
         async function newProblem() {
+            if (!pyodide) {
+                alert('Python environment not ready yet.');
+                return;
+            }
+
             document.getElementById('new-problem-btn').classList.remove('show');
             document.getElementById('feedback').classList.remove('show');
-            document.getElementById('submit-btn').disabled = false;
+            document.querySelector('.submit-btn').disabled = false;
 
             let mode = currentMode;
             if (mode === 'mixed') {
                 mode = Math.random() < 0.33 ? 'combustion' : 'double';
             }
 
-            const result = await pyodide.runPythonAsync(`generate_problem('${mode}')`);
-            currentProblem = pyodide.globals.get('dict')(result);
+            try {
+                const result = await pyodide.runPythonAsync(`generate_problem('${mode}')`);
+                currentProblem = pyodide.globals.get('dict')(result);
 
-            if (currentProblem.get('type') === 'combustion') {
-                displayCombustionProblem();
-            } else {
-                displayDoubleProblem();
+                if (currentProblem.get('type') === 'combustion') {
+                    displayCombustionProblem();
+                } else {
+                    displayDoubleProblem();
+                }
+            } catch (error) {
+                console.error('Error generating problem:', error);
+                alert('Error generating problem. Please try again.');
             }
         }
 
@@ -678,7 +721,9 @@ def generate_problem(mode):
         }
 
         // Initialize
-        initPyodide();
+        window.addEventListener('load', function() {
+            initPyodide();
+        });
     </script>
 </body>
 </html>
