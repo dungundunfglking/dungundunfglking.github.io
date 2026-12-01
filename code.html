@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chemistry Reaction Practice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .mode-btn {
+            background: #667eea;
+            color: white;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .mode-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .mode-btn.active {
+            background: #764ba2;
+            box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4);
+        }
+
+        #problem-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .problem {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border-left: 5px solid #667eea;
+        }
+
+        .problem-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .equation {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 25px;
+            font-family: 'Courier New', monospace;
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            line-height: 1.8;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        input[type="text"] {
+            padding: 8px 12px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .label {
+            font-size: 12px;
+            color: #666;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .sep {
+            color: #999;
+            font-weight: bold;
+        }
+
+        .arrow {
+            color: #333;
+            font-weight: bold;
+            margin: 0 10px;
+        }
+
+        .plus {
+            color: #333;
+            font-weight: bold;
+            margin: 0 8px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .submit-btn, .new-problem-btn {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn {
+            background: #28a745;
+            color: white;
+            flex: 1;
+        }
+
+        .submit-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .new-problem-btn {
+            background: #667eea;
+            color: white;
+            display: none;
+        }
+
+        .new-problem-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .new-problem-btn.show {
+            display: block;
+        }
+
+        .feedback {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 5px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+
+        .solution {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .solution-label {
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .solution-equation {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        sup {
+            font-size: 0.75em;
+            vertical-align: super;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 18px;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚗️ Chemistry Reaction Practice</h1>
+
+        <div class="mode-selector">
+            <button class="mode-btn" onclick="selectMode('combustion')">Combustion Only</button>
+            <button class="mode-btn" onclick="selectMode('double')">Double Replacement Only</button>
+            <button class="mode-btn" onclick="selectMode('mixed')">Mixed</button>
+        </div>
+
+        <div id="loading" class="loading" style="display: none;">Loading Python environment...</div>
+
+        <div id="problem-section">
+            <div class="problem">
+                <div class="problem-text" id="problem-text"></div>
+                <div class="equation" id="equation-display"></div>
+                <div id="input-area"></div>
+                <div class="button-group">
+                    <button class="submit-btn" onclick="submitAnswer()">Check Answer</button>
+                    <button class="new-problem-btn" id="new-problem-btn" onclick="newProblem()">New Problem</button>
+                </div>
+            </div>
+            <div class="feedback" id="feedback"></div>
+        </div>
+    </div>
+
+    <script async src="https://cdn.jsdelivr.net/pyodide/v0.23.4/full/pyodide.js"></script>
+    <script>
+        let pyodide;
+        let currentMode = null;
+        let currentProblem = null;
+        let inputFields = [];
+
+        const pythonCode = `
+import random
+
+cation = []
+anion = []
+
+def gcd(a, b):
+    '''gcd(a,b) -> int
+    computes the greatest common divisor of a and b'''
+    if a == 0 or b == 0:
+        return a + b
+    elif a < b:
+        return gcd(a, b % a)
+    else:
+        return gcd(a % b, b)
+
+def balancecoefficients(cation, anion):
+    catcharge = abs(cation[1])
+    ancharge = abs(anion[1])
+    
+    divisor = gcd(catcharge, ancharge)
+    ratcat = ancharge // divisor
+    ratan = catcharge // divisor
+    
+    return ratcat, ratan
+
+def randpairs():
+    if len(cation) < 2 or len(anion) < 2:
+        return None
+    catterms = random.sample(cation, 2)
+    anterms = random.sample(anion, 2)
+    cat1 = catterms[0]
+    an1 = anterms[0]
+    cat2 = catterms[1]
+    an2 = anterms[1]
+    return cat1, an1, cat2, an2
+
+def generate_combustion():
+    prefixes = {
+        1: 'methane', 2: 'ethane', 3: 'propane', 4: 'butane',
+        5: 'pentane', 6: 'hexane', 7: 'heptane', 8: 'octane',
+        9: 'nonane', 10: 'decane'
+    }
+    
+    # Create weighted list: alkanes 8x, alkenes 1x, alkynes 1x
+    hydrocarbons = []
+    
+    # Alkanes (CnH2n+2): 1 to 10 carbons
+    for n in range(1, 11):
+        h = 2*n + 2
+        hydrocarbons.extend([(n, h, 'alkane')] * 8)
+    
+    # Alkenes (CnH2n): 2 to 10 carbons
+    for n in range(2, 11):
+        h = 2*n
+        hydrocarbons.append((n, h, 'alkene'))
+    
+    # Alkynes (CnH2n-2): 2 to 10 carbons
+    for n in range(2, 11):
+        h = 2*n - 2
+        hydrocarbons.append((n, h, 'alkyne'))
+    
+    n, h, htype = random.choice(hydrocarbons)
+    name = prefixes[n]
+    
+    # Balance: CnH2m + (n + m/4)O2 -> nCO2 + mH2O
+    o2_coeff = (2*n + h//2) // 2
+    if (2*n + h//2) % 2 != 0:
+        o2_coeff += 0.5
+    
+    # Recalculate to avoid decimals
+    co2_coeff = n
+    h2o_coeff = h // 2
+    o2_coeff = (2*n + h) // 2
+    
+    # Double check with simplified coefficients
+    c_left = n
+    h_left = h
+    o_left = o2_coeff * 2
+    
+    c_right = co2_coeff * 1
+    h_right = h2o_coeff * 2
+    o_right = co2_coeff * 2 + h2o_coeff * 1
+    
+    return name, n, h
+
+def balance_double_replacement(cat1, an1, cat2, an2):
+    # First compound: cat1 + an1
+    rat1_cat, rat1_an = balancecoefficients(cat1, an1)
+    
+    # Second compound: cat2 + an2
+    rat2_cat, rat2_an = balancecoefficients(cat2, an2)
+    
+    # Products: cat1 + an2 and cat2 + an1
+    rat3_cat, rat3_an2 = balancecoefficients(cat1, an2)
+    rat4_cat, rat4_an1 = balancecoefficients(cat2, an1)
+    
+    # Build unbalanced equation
+    unbalanced = {
+        'reactant1_cat': cat1,
+        'reactant1_an': an1,
+        'reactant2_cat': cat2,
+        'reactant2_an': an2,
+        'product1_cat': cat1,
+        'product1_an': an2,
+        'product2_cat': cat2,
+        'product2_an': an1,
+    }
+    
+    return unbalanced, rat1_cat, rat1_an, rat2_cat, rat2_an, rat3_cat, rat3_an2, rat4_cat, rat4_an1
+
+def generate_problem(mode):
+    if mode == 'combustion':
+        name, n, h = generate_combustion()
+        return {'type': 'combustion', 'name': name, 'c': n, 'h': h}
+    elif mode == 'double':
+        if len(cation) < 2 or len(anion) < 2:
+            return None
+        result = randpairs()
+        if result is None:
+            return None
+        cat1, an1, cat2, an2 = result
+        unbalanced, r1c, r1a, r2c, r2a, r3c, r3a, r4c, r4a = balance_double_replacement(cat1, an1, cat2, an2)
+        return {
+            'type': 'double',
+            'reactant1_cat': cat1,
+            'reactant1_an': an1,
+            'reactant2_cat': cat2,
+            'reactant2_an': an2,
+            'product1_cat': cat1,
+            'product1_an': an2,
+            'product2_cat': cat2,
+            'product2_an': an1,
+            'coeff_r1_cat': r1c,
+            'coeff_r1_an': r1a,
+            'coeff_r2_cat': r2c,
+            'coeff_r2_an': r2a,
+            'coeff_p1_cat': r3c,
+            'coeff_p1_an': r3a,
+            'coeff_p2_cat': r4c,
+            'coeff_p2_an': r4a,
+        }
+    return None
+`;
+
+        async function initPyodide() {
+            document.getElementById('loading').style.display = 'block';
+            pyodide = await loadPyodide();
+            await pyodide.runPythonAsync(pythonCode);
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        function selectMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('problem-section').style.display = 'block';
+            newProblem();
+        }
+
+        async function newProblem() {
+            document.getElementById('new-problem-btn').classList.remove('show');
+            document.getElementById('feedback').classList.remove('show');
+            document.getElementById('submit-btn').disabled = false;
+
+            let mode = currentMode;
+            if (mode === 'mixed') {
+                mode = Math.random() < 0.33 ? 'combustion' : 'double';
+            }
+
+            const result = await pyodide.runPythonAsync(`generate_problem('${mode}')`);
+            currentProblem = pyodide.globals.get('dict')(result);
+
+            if (currentProblem.get('type') === 'combustion') {
+                displayCombustionProblem();
+            } else {
+                displayDoubleProblem();
+            }
+        }
+
+        function displayCombustionProblem() {
+            const problem = currentProblem;
+            const name = problem.get('name');
+            document.getElementById('problem-text').textContent = `${name.charAt(0).toUpperCase() + name.slice(1)} combusts`;
+
+            const equationHtml = `[  ] C<sub>?</sub>H<sub>?</sub> + [  ] O<sub>2</sub> → [  ] CO<sub>2</sub> + [  ] H<sub>2</sub>O`;
+            document.getElementById('equation-display').innerHTML = equationHtml;
+
+            const inputArea = document.getElementById('input-area');
+            inputArea.innerHTML = `
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Coeff C<sub>?</sub>H<sub>?</sub></label>
+                        <input type="text" class="combustion-input" id="coeff-hydrocarbon" maxlength="2">
+                    </div>
+                    <div class="label">C atoms:</div>
+                    <input type="text" class="combustion-input" id="c-atoms" maxlength="2" style="width: 50px;">
+                    <div class="label">H atoms:</div>
+                    <input type="text" class="combustion-input" id="h-atoms" maxlength="2" style="width: 50px;">
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Coeff O<sub>2</sub></label>
+                        <input type="text" class="combustion-input" id="coeff-o2" maxlength="2">
+                    </div>
+                    <div class="input-group">
+                        <label>Coeff CO<sub>2</sub></label>
+                        <input type="text" class="combustion-input" id="coeff-co2" maxlength="2">
+                    </div>
+                    <div class="input-group">
+                        <label>Coeff H<sub>2</sub>O</label>
+                        <input type="text" class="combustion-input" id="coeff-h2o" maxlength="2">
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayDoubleProblem() {
+            const p = currentProblem;
+            const r1cat = p.get('reactant1_cat');
+            const r1an = p.get('reactant1_an');
+            const r2cat = p.get('reactant2_cat');
+            const r2an = p.get('reactant2_an');
+            const p1cat = p.get('product1_cat');
+            const p1an = p.get('product1_an');
+            const p2cat = p.get('product2_cat');
+            const p2an = p.get('product2_an');
+
+            const r1catName = r1cat[0];
+            const r1anName = r1an[0];
+            const r2catName = r2cat[0];
+            const r2anName = r2an[0];
+
+            document.getElementById('problem-text').textContent = `${r1catName.charAt(0).toUpperCase() + r1catName.slice(1)} ${r1anName} and ${r2catName.charAt(0).toUpperCase() + r2catName.slice(1)} ${r2anName} undergo a double replacement reaction`;
+
+            document.getElementById('equation-display').innerHTML = `
+                [  ][  ]<sub>[  ]</sub>[  ]<sub>[  ]</sub> + [  ][  ]<sub>[  ]</sub>[  ]<sub>[  ]</sub> → [  ][  ]<sub>[  ]</sub>[  ]<sub>[  ]</sub> + [  ][  ]<sub>[  ]</sub>[  ]<sub>[  ]</sub>
+            `;
+
+            const inputArea = document.getElementById('input-area');
+            inputArea.innerHTML = `
+                <div style="font-size: 12px; color: #666; margin-bottom: 15px; font-family: monospace;">
+                    Coeff | Cation | # | Anion | # &nbsp;&nbsp;&nbsp; Coeff | Cation | # | Anion | # &nbsp;&nbsp;&nbsp; Coeff | Cation | # | Anion | # &nbsp;&nbsp;&nbsp; Coeff | Cation | # | Anion | #
+                </div>
+                <div class="input-row" style="justify-content: space-between;">
+                    <div class="sep">[</div>
+                    <input type="text" class="double-input" maxlength="1" style="width: 40px;">
+                    <input type="text" class="double-input" maxlength="2" style="width: 50px;">
+                    <input type="text" class="double-input" maxlength="1" style="width: 40px;">
+                    <input type="text" class="double-input" maxlength="2" style="width: 50px;">
+                    <input type="text" class="double-input" maxlength="1" style="width: 40px;">
+                    <div class="sep">]</div>
+                    <div class="plus">+</div>
+                    <div class="sep">[</div>
+                    <input type="text" class="double-input" maxlength="1" style="width: 40px;">
+                    <input type="text" class="double-input" maxlength="2" style="width: 50px;">
+                    <input type="text" class="double-input" maxlength="1" style="width: 40px;">
+                    <input type="text" class="double-input" maxlength="2" style="width: 50px;">
+                    <input type="text" class="double-input" maxlength="1" style="width: 40px;">
+                    <div class="sep">]</div>
+                    <div class="arrow">→</div>
+                    <div class="sep">[</div>
+                    <input type="text" class="double-input" maxlength="1" style="width: 40px;">
+                    <input type="text" class="double-input" maxlength="2" style="width: 50px;">
+                    <input type="text" class="double-input" maxlength="1" style="width: 40px;">
+                    <input type="text" class="double-input" maxlength="2" style="width: 50px;">
+                    <input type="text" class="double-input" maxlength="1" style="width: 40px;">
+                    <div class="sep">]</div>
+                    <div class="plus">+</div>
+                    <div class="sep">[</div>
+                    <input type="text" class="double-input" maxlength="1" style="width: 40px;">
+                    <input type="text" class="double-input" maxlength="2" style="width: 50px;">
+                    <input type="text" class="double-input" maxlength="1" style="width: 40px;">
+                    <input type="text" class="double-input" maxlength="2" style="width: 50px;">
+                    <input type="text" class="double-input" maxlength="1" style="width: 40px;">
+                    <div class="sep">]</div>
+                </div>
+            `;
+        }
+
+        function submitAnswer() {
+            if (currentProblem.get('type') === 'combustion') {
+                checkCombustionAnswer();
+            } else {
+                checkDoubleAnswer();
+            }
+        }
+
+        function checkCombustionAnswer() {
+            const userCoeffHydro = document.getElementById('coeff-hydrocarbon').value.trim();
+            const userCAtoms = document.getElementById('c-atoms').value.trim();
+            const userHAtoms = document.getElementById('h-atoms').value.trim();
+            const userCoeffO2 = document.getElementById('coeff-o2').value.trim();
+            const userCoeffCO2 = document.getElementById('coeff-co2').value.trim();
+            const userCoeffH2O = document.getElementById('coeff-h2o').value.trim();
+
+            const correctC = currentProblem.get('c');
+            const correctH = currentProblem.get('h');
+
+            // Calculate correct coefficients
+            const correctCoeffHydro = 1;
+            const correctCoeffO2 = (2 * correctC + correctH / 2) / 2;
+            const correctCoeffCO2 = correctC;
+            const correctCoeffH2O = correctH / 2;
+
+            const userVals = {
+                coeffHydro: parseInt(userCoeffHydro) || 0,
+                cAtoms: parseInt(userCAtoms) || 0,
+                hAtoms: parseInt(userHAtoms) || 0,
+                coeffO2: parseFloat(userCoeffO2) || 0,
+                coeffCO2: parseInt(userCoeffCO2) || 0,
+                coeffH2O: parseInt(userCoeffH2O) || 0
+            };
+
+            const correctVals = {
+                coeffHydro: correctCoeffHydro,
+                cAtoms: correctC,
+                hAtoms: correctH,
+                coeffO2: correctCoeffO2,
+                coeffCO2: correctCoeffCO2,
+                coeffH2O: correctCoeffH2O
+            };
+
+            const isCorrect = JSON.stringify(userVals) === JSON.stringify(correctVals);
+
+            displayFeedback(isCorrect, userVals, correctVals, 'combustion');
+        }
+
+        function checkDoubleAnswer() {
+            const inputs = document.querySelectorAll('.double-input');
+            const userValues = Array.from(inputs).map(inp => inp.value.trim() ? parseInt(inp.value.trim()) : null);
+
+            if (userValues.some(v => v === null)) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            const p = currentProblem;
+            const correctValues = [
+                p.get('coeff_r1_cat'), p.get('reactant1_cat')[2], p.get('coeff_r1_an'),
+                p.get('reactant1_an')[2], p.get('coeff_r1_an'),
+                p.get('coeff_r2_cat'), p.get('reactant2_cat')[2], p.get('coeff_r2_an'),
+                p.get('reactant2_an')[2], p.get('coeff_r2_an'),
+                p.get('coeff_p1_cat'), p.get('product1_cat')[2], p.get('coeff_p1_an'),
+                p.get('product1_an')[2], p.get('coeff_p1_an'),
+                p.get('coeff_p2_cat'), p.get('product2_cat')[2], p.get('coeff_p2_an'),
+                p.get('product2_an')[2], p.get('coeff_p2_an')
+            ];
+
+            const isCorrect = userValues.every((val, idx) => val === correctValues[idx]);
+
+            displayFeedback(isCorrect, userValues, correctValues, 'double');
+        }
+
+        function displayFeedback(isCorrect, userVals, correctVals, type) {
+            const feedback = document.getElementById('feedback');
+            feedback.classList.add('show');
+
+            if (isCorrect) {
+                feedback.classList.remove('incorrect');
+                feedback.classList.add('correct');
+                feedback.innerHTML = '✓ Correct!';
+                document.querySelector('.submit-btn').disabled = true;
+                document.getElementById('new-problem-btn').classList.add('show');
+            } else {
+                feedback.classList.remove('correct');
+                feedback.classList.add('incorrect');
+                let userDisplay = type === 'combustion' 
+                    ? `${userVals.coeffHydro}C${userVals.cAtoms}H${userVals.hAtoms} + ${userVals.coeffO2}O₂ → ${userVals.coeffCO2}CO₂ + ${userVals.coeffH2O}H₂O`
+                    : `Your answer`;
+                let correctDisplay = type === 'combustion'
+                    ? `${correctVals.coeffHydro}C${correctVals.cAtoms}H${correctVals.hAtoms} + ${correctVals.coeffO2}O₂ → ${correctVals.coeffCO2}CO₂ + ${correctVals.coeffH2O}H₂O`
+                    : `Correct answer`;
+                
+                feedback.innerHTML = `
+                    ✗ Incorrect
+                    <div class="solution">
+                        <div class="solution-label">Your answer:</div>
+                        <div class="solution-equation">${userDisplay}</div>
+                        <div class="solution-label" style="margin-top: 10px;">Correct answer:</div>
+                        <div class="solution-equation">${correctDisplay}</div>
+                    </div>
+                `;
+                document.getElementById('new-problem-btn').classList.add('show');
+            }
+        }
+
+        // Initialize
+        initPyodide();
+    </script>
+</body>
+</html>
