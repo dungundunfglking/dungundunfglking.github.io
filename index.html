@@ -522,7 +522,8 @@ def generate_problem(mode):
 
             try {
                 const result = await pyodide.runPythonAsync(`generate_problem('${mode}')`);
-                currentProblem = pyodide.globals.get('dict')(result);
+                currentProblem = result.toJs();
+                result.destroy();
 
                 if (currentProblem.get('type') === 'combustion') {
                     displayCombustionProblem();
