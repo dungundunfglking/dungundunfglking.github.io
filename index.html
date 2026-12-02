@@ -696,7 +696,11 @@ def generate_problem(mode):
             };
 
             const isCorrect = JSON.stringify(userVals) === JSON.stringify(correctVals);
-            displayFeedback(isCorrect, userVals, correctVals, 'combustion');
+            
+            const userDisplay = `${userVals.coeffHydro}C${userVals.cAtoms}H${userVals.hAtoms} + ${userVals.coeffO2}O₂ → ${userVals.coeffCO2}CO₂ + ${userVals.coeffH2O}H₂O`;
+            const correctDisplay = `${correctVals.coeffHydro}C${correctVals.cAtoms}H${correctVals.hAtoms} + ${correctVals.coeffO2}O₂ → ${correctVals.coeffCO2}CO₂ + ${correctVals.coeffH2O}H₂O`;
+            
+            displayFeedback(isCorrect, userDisplay, correctDisplay, 'combustion');
         }
 
         function checkDoubleAnswer() {
@@ -748,21 +752,39 @@ def generate_problem(mode):
             const correctCoeffR2 = p.get('coeff_r2_cat');
             const correctCoeffP1 = p.get('coeff_p1_cat');
             const correctCoeffP2 = p.get('coeff_p2_cat');
+            const correctR1AnSub = p.get('coeff_r1_an');
+            const correctR2AnSub = p.get('coeff_r2_an');
+            const correctP1AnSub = p.get('coeff_p1_an');
+            const correctP2AnSub = p.get('coeff_p2_an');
+
+            // Build user's answer
+            const userR1 = `${userCoeffR1}${userR1Cat}${userR1CatSub}${userR1An}${userR1AnSub}`;
+            const userR2 = `${userCoeffR2}${userR2Cat}${userR2CatSub}${userR2An}${userR2AnSub}`;
+            const userP1 = `${userCoeffP1}${userP1Cat}${userP1CatSub}${userP1An}${userP1AnSub}`;
+            const userP2 = `${userCoeffP2}${userP2Cat}${userP2CatSub}${userP2An}${userP2AnSub}`;
+            const userDisplay = `${userR1} + ${userR2} → ${userP1} + ${userP2}`;
+
+            // Build correct answer
+            const correctR1 = `${correctCoeffR1}${r1catSymbol}${correctCoeffR1}${r1anSymbol}${correctR1AnSub}`;
+            const correctR2 = `${correctCoeffR2}${r2catSymbol}${correctCoeffR2}${r2anSymbol}${correctR2AnSub}`;
+            const correctP1 = `${correctCoeffP1}${p1catSymbol}${correctCoeffP1}${p1anSymbol}${correctP1AnSub}`;
+            const correctP2 = `${correctCoeffP2}${p2catSymbol}${correctCoeffP2}${p2anSymbol}${correctP2AnSub}`;
+            const correctDisplay = `${correctR1} + ${correctR2} → ${correctP1} + ${correctP2}`;
 
             const isCorrect = 
                 userCoeffR1 === correctCoeffR1 && userR1Cat === r1catSymbol && userR1CatSub === correctCoeffR1 &&
-                userR1An === r1anSymbol && userR1AnSub === p.get('coeff_r1_an') &&
+                userR1An === r1anSymbol && userR1AnSub === correctR1AnSub &&
                 userCoeffR2 === correctCoeffR2 && userR2Cat === r2catSymbol && userR2CatSub === correctCoeffR2 &&
-                userR2An === r2anSymbol && userR2AnSub === p.get('coeff_r2_an') &&
+                userR2An === r2anSymbol && userR2AnSub === correctR2AnSub &&
                 userCoeffP1 === correctCoeffP1 && userP1Cat === p1catSymbol && userP1CatSub === correctCoeffP1 &&
-                userP1An === p1anSymbol && userP1AnSub === p.get('coeff_p1_an') &&
+                userP1An === p1anSymbol && userP1AnSub === correctP1AnSub &&
                 userCoeffP2 === correctCoeffP2 && userP2Cat === p2catSymbol && userP2CatSub === correctCoeffP2 &&
-                userP2An === p2anSymbol && userP2AnSub === p.get('coeff_p2_an');
+                userP2An === p2anSymbol && userP2AnSub === correctP2AnSub;
 
-            displayFeedback(isCorrect, {}, {}, 'double');
+            displayFeedback(isCorrect, userDisplay, correctDisplay, 'double');
         }
 
-        function displayFeedback(isCorrect, userVals, correctVals, type) {
+        function displayFeedback(isCorrect, userDisplay, correctDisplay, type) {
             const feedback = document.getElementById('feedback');
             feedback.classList.add('show');
 
@@ -775,7 +797,15 @@ def generate_problem(mode):
             } else {
                 feedback.classList.remove('correct');
                 feedback.classList.add('incorrect');
-                feedback.innerHTML = `✗ Incorrect<div class="solution"><div class="solution-label">Please try again or click "New Problem" for a hint.</div></div>`;
+                feedback.innerHTML = `
+                    ✗ Incorrect
+                    <div class="solution">
+                        <div class="solution-label">Your answer:</div>
+                        <div class="solution-equation">${userDisplay}</div>
+                        <div class="solution-label" style="margin-top: 10px;">Correct answer:</div>
+                        <div class="solution-equation">${correctDisplay}</div>
+                    </div>
+                `;
                 document.getElementById('new-problem-btn').classList.add('show');
             }
         }
