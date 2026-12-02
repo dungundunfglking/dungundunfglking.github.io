@@ -390,11 +390,13 @@ def randpairs():
     return cat1, an1, cat2, an2
 
 def generate_combustion():
-    prefixes = {
-        1: 'methane', 2: 'ethane', 3: 'propane', 4: 'butane',
-        5: 'pentane', 6: 'hexane', 7: 'heptane', 8: 'octane',
-        9: 'nonane', 10: 'decane'
+    base_prefixes = {
+        1: 'meth', 2: 'eth', 3: 'prop', 4: 'but',
+        5: 'pent', 6: 'hex', 7: 'hept', 8: 'oct',
+        9: 'non', 10: 'dec'
     }
+    
+    suffixes = {'alkane': 'ane', 'alkene': 'ene', 'alkyne': 'yne'}
     
     # Create weighted list: alkanes 8x, alkenes 1x, alkynes 1x
     hydrocarbons = []
@@ -415,7 +417,7 @@ def generate_combustion():
         hydrocarbons.append((n, h, 'alkyne'))
     
     n, h, htype = random.choice(hydrocarbons)
-    name = prefixes[n]
+    name = base_prefixes[n] + suffixes[htype]
     
     return name, n, h
 
