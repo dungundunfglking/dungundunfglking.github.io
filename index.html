@@ -422,17 +422,39 @@ def generate_combustion():
     return name, n, h
 
 def balance_double_replacement(cat1, an1, cat2, an2):
-    # First compound: cat1 + an1
-    rat1_cat, rat1_an = balancecoefficients(cat1, an1)
+    # Calculate subscripts for each compound
+    r1_cat_sub, r1_an_sub = balancecoefficients(cat1, an1)
+    r2_cat_sub, r2_an_sub = balancecoefficients(cat2, an2)
+    p1_cat_sub, p1_an_sub = balancecoefficients(cat1, an2)
+    p2_cat_sub, p2_an_sub = balancecoefficients(cat2, an1)
     
-    # Second compound: cat2 + an2
-    rat2_cat, rat2_an = balancecoefficients(cat2, an2)
+    # Try different coefficient combinations (brute force approach)
+    # Start with small numbers to find the balance
+    for coeff_r1 in range(1, 10):
+        for coeff_r2 in range(1, 10):
+            for coeff_p1 in range(1, 10):
+                for coeff_p2 in range(1, 10):
+                    # Count atoms on left side
+                    cat1_left = coeff_r1 * r1_cat_sub
+                    an1_left = coeff_r1 * r1_an_sub
+                    cat2_left = coeff_r2 * r2_cat_sub
+                    an2_left = coeff_r2 * r2_an_sub
+                    
+                    # Count atoms on right side
+                    cat1_right = coeff_p1 * p1_cat_sub + coeff_p2 * p2_cat_sub
+                    an1_right = coeff_p1 * p1_an_sub
+                    an2_right = coeff_p2 * p2_an_sub
+                    cat2_right = coeff_p2 * p2_cat_sub
+                    
+                    # Check if balanced (cat1 and an1 on left, cat1 and an2 on right for product1, etc)
+                    if (cat1_left == cat1_right and 
+                        an1_left == an1_right and 
+                        cat2_left == cat2_right and 
+                        an2_left == an2_right):
+                        return coeff_r1, r1_cat_sub, r1_an_sub, coeff_r2, r2_cat_sub, r2_an_sub, coeff_p1, p1_cat_sub, p1_an_sub, coeff_p2, p2_cat_sub, p2_an_sub
     
-    # Products: cat1 + an2 and cat2 + an1
-    rat3_cat, rat3_an2 = balancecoefficients(cat1, an2)
-    rat4_cat, rat4_an1 = balancecoefficients(cat2, an1)
-    
-    return rat1_cat, rat1_an, rat2_cat, rat2_an, rat3_cat, rat3_an2, rat4_cat, rat4_an1
+    # Fallback if no balance found
+    return 1, r1_cat_sub, r1_an_sub, 1, r2_cat_sub, r2_an_sub, 1, p1_cat_sub, p1_an_sub, 1, p2_cat_sub, p2_an_sub
 
 def generate_problem(mode):
     if mode == 'combustion':
@@ -445,7 +467,7 @@ def generate_problem(mode):
         if result is None:
             return None
         cat1, an1, cat2, an2 = result
-        r1c, r1a, r2c, r2a, r3c, r3a, r4c, r4a = balance_double_replacement(cat1, an1, cat2, an2)
+        r1c, r1cs, r1as, r2c, r2cs, r2as, p1c, p1cs, p1as, p2c, p2cs, p2as = balance_double_replacement(cat1, an1, cat2, an2)
         return {
             'type': 'double',
             'reactant1_cat': cat1,
@@ -456,14 +478,18 @@ def generate_problem(mode):
             'product1_an': an2,
             'product2_cat': cat2,
             'product2_an': an1,
-            'coeff_r1_cat': r1c,
-            'coeff_r1_an': r1a,
-            'coeff_r2_cat': r2c,
-            'coeff_r2_an': r2a,
-            'coeff_p1_cat': r3c,
-            'coeff_p1_an': r3a,
-            'coeff_p2_cat': r4c,
-            'coeff_p2_an': r4a,
+            'coeff_r1': r1c,
+            'coeff_r1_cat_sub': r1cs,
+            'coeff_r1_an_sub': r1as,
+            'coeff_r2': r2c,
+            'coeff_r2_cat_sub': r2cs,
+            'coeff_r2_an_sub': r2as,
+            'coeff_p1': p1c,
+            'coeff_p1_cat_sub': p1cs,
+            'coeff_p1_an_sub': p1as,
+            'coeff_p2': p2c,
+            'coeff_p2_cat_sub': p2cs,
+            'coeff_p2_an_sub': p2as,
         }
     return None
 `;
