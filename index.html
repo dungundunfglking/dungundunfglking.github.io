@@ -674,10 +674,15 @@ def generate_problem(mode):
             const correctC = currentProblem.get('c');
             const correctH = currentProblem.get('h');
 
-            const correctCoeffHydro = 2;
-            const correctCoeffO2 = Math.ceil((2 * correctC + correctH) / 2);
-            const correctCoeffCO2 = correctC;
-            const correctCoeffH2O = Math.ceil(correctH / 2);
+            // Calculate coefficients using the combustion formula
+        // For CnHm: need to find lowest whole number coefficients
+        const o2_needed = 2 * correctC + correctH / 2;
+        const divisor = (o2_needed % 1 !== 0) ? 2 : 1;
+
+        const correctCoeffHydro = divisor;
+        const correctCoeffO2 = divisor * o2_needed / divisor;
+        const correctCoeffCO2 = divisor * correctC;
+        const correctCoeffH2O = divisor * correctH / 2;
 
             const userVals = {
                 coeffHydro: parseInt(userCoeffHydro),
