@@ -784,14 +784,18 @@ def generate_problem(mode):
             const p2catSymbol = p2cat[2];
             const p2anSymbol = p2an[2];
 
-            const correctCoeffR1 = p.get('coeff_r1_cat');
-            const correctCoeffR2 = p.get('coeff_r2_cat');
-            const correctCoeffP1 = p.get('coeff_p1_cat');
-            const correctCoeffP2 = p.get('coeff_p2_cat');
-            const correctR1AnSub = p.get('coeff_r1_an');
-            const correctR2AnSub = p.get('coeff_r2_an');
-            const correctP1AnSub = p.get('coeff_p1_an');
-            const correctP2AnSub = p.get('coeff_p2_an');
+            const correctCoeffR1 = p.get('coeff_r1');
+            const correctCoeffR2 = p.get('coeff_r2');
+            const correctCoeffP1 = p.get('coeff_p1');
+            const correctCoeffP2 = p.get('coeff_p2');
+            const correctR1CatSub = p.get('coeff_r1_cat_sub');
+            const correctR1AnSub = p.get('coeff_r1_an_sub');
+            const correctR2CatSub = p.get('coeff_r2_cat_sub');
+            const correctR2AnSub = p.get('coeff_r2_an_sub');
+            const correctP1CatSub = p.get('coeff_p1_cat_sub');
+            const correctP1AnSub = p.get('coeff_p1_an_sub');
+            const correctP2CatSub = p.get('coeff_p2_cat_sub');
+            const correctP2AnSub = p.get('coeff_p2_an_sub');
 
             // Build user's answer
             const userR1 = `${userCoeffR1}${userR1Cat}${userR1CatSub}${userR1An}${userR1AnSub}`;
